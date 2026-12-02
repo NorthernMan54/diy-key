@@ -97,10 +97,11 @@ def _event_vehicles(body, vehicle):
 
 
 def _meta_start_ms(metas, start):
-    """start_ms for face_recog/lpr: None when the meta ts are epoch ms, so their
-    clockBestWall is the ts itself, the same epoch ms RAM sends as keyMomentMs; the clip
-    start when they look like offsets (then wall = start + ts). Unverified live which one
-    Protect sends; decided per event so a snapshot's wall never mixes the two."""
+    """meta_start for _add_face_lpr: None when the meta ts are epoch ms, so face_recog's
+    clockBestWall is the ts itself (the same epoch ms RAM sends as keyMomentMs) and the frame
+    lookup uses ts directly; the clip start when they look like offsets (then wall = start +
+    ts). Unverified live which one Protect sends; decided per event so a snapshot's wall never
+    mixes the two."""
     ts = [float(e["ts"]) for entries in metas.values() for e in entries]
     return None if not ts or min(ts) >= EPOCH_MS_MIN else int(start)
 

@@ -340,7 +340,7 @@ def plate_descriptor(snap_id, text, conf, coord):
             "stationary": False, "tag": "", "trackerID": snap_id, "zones": []}
 
 
-def build_lpr(camera_id, event_id, frames, vehicle_meta, start_ms=None, reader=None):
+def build_lpr(camera_id, event_id, frames, vehicle_meta, reader=None):
     """(lpr_json, jpegs) for an event's vehicle tracks, or None when no plate was read.
 
     frames: {ts: BGR ndarray}. vehicle_meta: [{ts, roi: {coord: [x, y, w, h] 0..1000,
@@ -358,7 +358,7 @@ def build_lpr(camera_id, event_id, frames, vehicle_meta, start_ms=None, reader=N
             return None
         reader = _alpr_reader
     pre_s = infer_s = 0.0
-    best = {}    # trackerId -> dict(text, conf, ts, coord, frame, plate, label)
+    best = {}    # trackerId -> the read with the highest confidence
     cands = {}   # trackerId -> {text: best confidence}
     for m in vehicle_meta or ():
         roi = m.get("roi") or {}

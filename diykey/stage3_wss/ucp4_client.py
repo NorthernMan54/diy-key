@@ -1462,8 +1462,10 @@ def _add_face_lpr(parts, images, metas, frames, meta_start, camera_id, event_id,
                                 face_meta=face_meta)
                 except TypeError:  # face_recog without the face_meta keyword yet
                     out = build(camera_id, event_id, bgr, metas[name], start_ms=meta_start)
-            else:
+            elif name == "face":
                 out = build(camera_id, event_id, bgr, metas[name], start_ms=meta_start)
+            else:
+                out = build(camera_id, event_id, bgr, metas[name])
         except Exception as e:  # noqa: BLE001 -- the other parts still go
             log.warning("%s failed for event %s: %r", name, event_id, e)
             continue

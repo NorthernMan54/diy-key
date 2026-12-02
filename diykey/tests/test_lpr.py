@@ -56,7 +56,7 @@ class BuildLprTest(unittest.TestCase):
     @unittest.skipUnless(HAS_CV2, "opencv not installed")
     def test_schema(self):
         frames = {1000: _frame()}
-        out = lpr.build_lpr("cam1", "ev1", frames, [_meta(1000, 7)], start_ms=1_700_000_000_000,
+        out = lpr.build_lpr("cam1", "ev1", frames, [_meta(1000, 7)],
                             reader=_reader([[("abc123", 0.9, BOX)]]))
         self.assertIsNotNone(out)
         j, jpegs = out
@@ -185,8 +185,6 @@ class OcrConfidenceTest(unittest.TestCase):
         self.assertIsNone(lpr.ocr_confidence("ABC", [], 0.4))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class _FakeClip:
@@ -245,3 +243,7 @@ class ClipColourTest(unittest.TestCase):
                                        {"color": {"val": "white", "confidence": 80}})
         self.assertEqual(a["color"], {"val": "white", "confidence": 80})
         self.assertEqual(fake.embedded, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
