@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
+import importlib.util
 import os
 import sys
 import unittest
@@ -6,6 +7,8 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "stage3_wss"))
 import e5_embed  # noqa: E402
+
+HAS_TORCH = importlib.util.find_spec("torch") is not None
 
 
 class TestE5Embed(unittest.TestCase):
@@ -21,6 +24,7 @@ class TestE5Embed(unittest.TestCase):
             self.assertIsNone(e5_embed.query_embed("bird"))
         load.assert_not_called()
 
+    @unittest.skipUnless(HAS_TORCH, "torch not installed")
     def test_prefixes_mean_pool_and_unit_length(self):
         import torch
         tok = mock.Mock(return_value={"input_ids": torch.zeros((1, 2), dtype=torch.long),

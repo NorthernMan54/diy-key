@@ -89,10 +89,35 @@ class TestCollect(unittest.TestCase):
 class TestDarwin(unittest.TestCase):
     """macOS readers: wasaga sent 0.0 for CPU/GPU/Memory because only /proc was read."""
 
+    @staticmethod
+    def _vm_words():
+        """vm_statistics64 as 32-bit words (uint64 fields take two). Every word gets a distinct
+        filler, and the four fields we read get distinct known values at their real indices,
+        so an off-by-one or wrong index changes the result."""
+        words = [9000 + i for i in range(38)]
+        words[3] = 100     # wire_count
+        words[22] = 20     # purgeable_count
+        words[32] = 50     # compressor_page_count
+        words[35] = 300    # internal_page_count
+        return words
+
     def test_used_bytes_is_app_plus_wired_plus_compressed(self):
-        words = [0] * 38
-        words[3], words[25], words[34], words[37] = 100, 20, 50, 300  # wired, purgeable, compressed, internal
-        self.assertEqual(system_stats._darwin_used_bytes(words, 16384), (280 + 100 + 50) * 16384)
+        page = 16384
+        self.assertEqual(system_stats._darwin_used_bytes(self._vm_words(), page),
+                         (300 - 20 + 100 + 50) * page)
+
+    def test_ram_fraction_from_fake_vm_stats(self):
+        page = 16384
+        total = 1000 * page  # 1000 pages of RAM
+        with mock.patch.object(system_stats, "_darwin_memsize", return_value=total), \
+                mock.patch.object(system_stats, "_host_statistics",
+                                  return_value=self._vm_words()), \
+                mock.patch.object(system_stats.os, "sysconf", return_value=page):
+            total_kb, avail_kb = system_stats._darwin_ram_kb()
+        used = (total_kb - avail_kb) / total_kb
+        # used pages = (internal 300 - purgeable 20) + wired 100 + compressed 50 = 430 of 1000
+        self.assertEqual(total_kb, 1000 * page // 1024)
+        self.assertAlmostEqual(used, 0.43)
 
     def test_gpu_parses_ioreg(self):
         out = b'"PerformanceStatistics" = {"Renderer Utilization %"=5,"Device Utilization %"=68}'

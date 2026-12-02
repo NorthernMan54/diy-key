@@ -219,7 +219,11 @@ def vehicle_attributes(label, frame_rgb, coord, roi_attrs=None):
             attrs["color"] = {"val": name,
                               "confidence": color_attr.get("confidence", 70)}
     elif frame_rgb is not None:
-        probs = clip_color_probs(frame_rgb, coord)
+        try:
+            probs = clip_color_probs(frame_rgb, coord)
+        except Exception as e:  # noqa: BLE001 -- keep the rest of the LPR result without colour
+            log.warning("CLIP colour inference failed; continuing without it: %r", e)
+            probs = None
         pixel = dominant_color(frame_rgb, coord)
         color = choose_color(probs, pixel)
         log.debug("vehicle colour %s (clip %s, pixel %s)", color,

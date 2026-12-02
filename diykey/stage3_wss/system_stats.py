@@ -218,8 +218,9 @@ def _darwin_memsize():
 def _darwin_used_bytes(words, page_size):
     """Activity Monitor's "Memory Used": app memory (internal - purgeable) + wired +
     compressed, from vm_statistics64 words (wire 3, purgeable 25, compressor 34,
-    internal 37)."""
-    wired, purgeable, compressed, internal = words[3], words[25], words[34], words[37]
+    internal 35). Indices count each 32-bit natural_t as one word and each uint64_t as two, per
+    the vm_statistics64 struct in the macOS SDK's mach/vm_statistics.h."""
+    wired, purgeable, compressed, internal = words[3], words[22], words[32], words[35]
     return (max(0, internal - purgeable) + wired + compressed) * page_size
 
 

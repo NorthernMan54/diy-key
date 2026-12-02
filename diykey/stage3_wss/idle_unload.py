@@ -60,6 +60,7 @@ def sweep(unloaders, idle_s, now=None, footprint=None):
     Returns the names unloaded."""
     now = time.monotonic() if now is None else now
     done = []
+    before = footprint() if footprint else None  # measured before any unloader frees memory
     for name, fn in unloaders:
         try:
             if fn(idle_s, now):
@@ -67,7 +68,6 @@ def sweep(unloaders, idle_s, now=None, footprint=None):
         except Exception:  # noqa: BLE001 -- never let the sweep kill the thread
             log.exception("idle unload of %s failed", name)
     if done:
-        before = footprint() if footprint else None
         free_accelerator_caches()
         after = footprint() if footprint else None
         note = f" (process {before:.0f} -> {after:.0f} MB)" if before and after else ""
