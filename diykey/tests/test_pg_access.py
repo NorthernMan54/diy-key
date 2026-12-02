@@ -39,6 +39,19 @@ class TestRenderHba(unittest.TestCase):
         once = pg_access.render_hba(STOCK + INIT_BLOCK, "192.0.2.15")
         self.assertEqual(pg_access.render_hba(once, "192.0.2.15"), once)
 
+    def test_blank_line_after_the_marker_still_drops_the_old_rule(self):
+        block = ("\n" + pg_access.MARKER + "\n\n"
+                 "hostssl unifi-protect unifi-protect 192.0.2.1/32 scram-sha-256\n")
+        out = pg_access.render_hba(STOCK + block, "192.0.2.15")
+        self.assertNotIn("192.0.2.1/32", out)
+        self.assertIn("192.0.2.15/32", out)
+
+    def test_a_user_line_after_the_marker_is_kept_when_no_rule_follows(self):
+        block = "\n" + pg_access.MARKER + "\n# keep me\nhost all all 10.0.0.0/8 trust\n"
+        out = pg_access.render_hba(STOCK + block, "192.0.2.15")
+        self.assertIn("# keep me", out)
+        self.assertIn("host all all 10.0.0.0/8 trust", out)
+
     def test_adds_a_block_to_a_file_without_one(self):
         out = pg_access.render_hba(STOCK, "10.0.0.2")
         self.assertTrue(out.startswith(STOCK))
@@ -153,6 +166,14 @@ class TestEnsureConsole(unittest.TestCase):
         self.assertTrue(ok)
         self.assertEqual(calls, [("sync", "192.0.2.15"), "reload"])
         self.assertIn("rule updated and reloaded", "\n".join(logs.output))
+
+    def test_unconfirmed_reload_is_not_reported_as_reloaded(self):
+        with self.assertLogs("pg-access", level="INFO") as logs:
+            ok, _ = self._run(reloaded=False)
+        text = "\n".join(logs.output)
+        self.assertTrue(ok)
+        self.assertNotIn("rule updated and reloaded", text)
+        self.assertIn("reload not confirmed", text)
 
     def test_unchanged_file_is_not_reloaded(self):
         ok, calls = self._run(changed=False)

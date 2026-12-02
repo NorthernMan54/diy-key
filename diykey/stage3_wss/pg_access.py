@@ -119,19 +119,28 @@ def rule_for(address):
 
 
 def render_hba(text, address):
-    """``text`` with DIY-Key's block (the marker and the rule right after it) replaced by one
-    rule for ``address``, at the end. Rules a user added -- a LAN-wide ``hostssl`` line, say --
-    stay where they are."""
-    kept, skip_rule = [], False
+    """``text`` with DIY-Key's block (the marker, optional blank/comment lines, then the rule)
+    replaced by one rule for ``address``, at the end. Rules a user added -- a LAN-wide
+    ``hostssl`` line, say -- stay where they are."""
+    kept, pending, skip_rule = [], [], False
     for line in text.splitlines():
+        if skip_rule:
+            if _RULE_RE.match(line):
+                skip_rule = False
+                pending = []
+                continue
+            if not line.strip() or line.lstrip().startswith("#"):
+                pending.append(line)
+                continue
+            # Something other than our rule follows the marker: keep the lines held back.
+            kept.extend(pending)
+            pending = []
+            skip_rule = False
         if line.strip() == MARKER:
             skip_rule = True
             continue
-        if skip_rule and _RULE_RE.match(line):
-            skip_rule = False
-            continue
-        skip_rule = False
         kept.append(line)
+    kept.extend(pending)
     while kept and not kept[-1].strip():
         kept.pop()
     return "\n".join(kept + ["", MARKER, rule_for(address)]) + "\n"
@@ -271,7 +280,9 @@ def ensure_console(host, bind_ip=None, session_check_delay=SESSION_CHECK_DELAY):
             log.warning("pg_hba.conf has errors, so PostgreSQL keeps its old rules: %s",
                         "; ".join(errors))
             return False
+        reloaded = True
         if changed and not reload():
+            reloaded = False
             log.warning("PostgreSQL didn't confirm the reload; the console at %s may still be "
                         "refused", address)
         if not admits(address):
@@ -288,7 +299,8 @@ def ensure_console(host, bind_ip=None, session_check_delay=SESSION_CHECK_DELAY):
         log.info("PostgreSQL access not checked: %s", e)
         return False
     log.info("PostgreSQL access: console %s admitted%s", address,
-             " (rule updated and reloaded)" if changed else "")
+             " (rule updated and reloaded)" if changed and reloaded else
+             " (rule updated; reload not confirmed)" if changed else "")
     if session_check_delay:
         threading.Thread(target=_check_session_later,
                          args=(generation, address, baseline, session_check_delay),
