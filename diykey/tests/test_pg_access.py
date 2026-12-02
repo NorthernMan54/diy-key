@@ -223,6 +223,8 @@ class TestSessionCheck(unittest.TestCase):
         log_path = os.path.join(d, "postgres.log")
         with open(log_path, "w") as f:
             f.write('2026-11-25 FATAL:  no pg_hba.conf entry for host "192.0.2.15", user '
+                    '"unifi-protect", database "unifi-protect", SSL encryption\n'
+                    '2026-11-25 FATAL:  no pg_hba.conf entry for host "192.0.2.23", user '
                     '"unifi-protect", database "unifi-protect", SSL encryption\n')
         with mock.patch.object(pg_access, "protect_sessions", return_value=4), \
                 mock.patch.dict(os.environ, {"DIYKEY_PG_LOG": log_path}):
@@ -231,6 +233,7 @@ class TestSessionCheck(unittest.TestCase):
         out = "\n".join(logs.output)
         self.assertIn("no session from Protect", out)
         self.assertIn('no pg_hba.conf entry for host "192.0.2.15"', out)
+        self.assertNotIn('192.0.2.23', out)  # another console's refusals stay out
 
     def test_superseded_check_stays_quiet(self):
         with mock.patch.object(pg_access, "protect_sessions") as sessions:

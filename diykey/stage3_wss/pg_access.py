@@ -252,7 +252,8 @@ def _refusals(address, limit=3):
             tail = f.read().decode("utf-8", "replace").splitlines()
     except OSError:
         return []
-    hits = [line.strip() for line in tail if "no pg_hba.conf entry" in line]
+    hits = [line.strip() for line in tail if "no pg_hba.conf entry" in line
+            and f'for host "{address}"' in line]
     return hits[-limit:]
 
 
