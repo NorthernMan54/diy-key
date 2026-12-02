@@ -82,7 +82,8 @@ FALLBACK_VOCAB = frozenset({
     # COCO_TO_RAM, the camera's vehicleType values in lpr.py)
     "person", "man", "woman", "child", "boy", "girl", "pedestrian",
     "vehicle", "car", "truck", "bus", "van", "suv", "sedan", "trailer", "motorcycle", "motorbike",
-    "bicycle", "train", "boat", "plane", "police car",
+    "bicycle", "train", "boat", "plane", "police car", "ambulance", "fire truck",
+    "school bus", "tow truck",
     "animal", "dog", "cat", "bird", "horse", "sheep", "cow", "elephant", "bear", "zebra",
     "giraffe", "deer", "fox", "raccoon", "squirrel",
     "backpack", "umbrella", "handbag", "luggage", "package",

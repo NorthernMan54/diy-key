@@ -351,6 +351,19 @@ class TestEmergencyVehicles(_VocabCase):
         r = nl_search.parse(q)
         return {k["matchedWord"]: k["tags"] for k in r["keyTags"]}, r["objectTypes"]
 
+    def test_fallback_vocab_has_the_kinds_the_aliases_resolve_to(self):
+        # No DIYKEY_RAM_TAGS: vocabulary() uses FALLBACK_VOCAB, and parse() drops any tag not
+        # in it. "firetruck" and "fire engine" resolve to "fire truck", so that word has to
+        # be listed or the alias is dead on the default path.
+        with mock.patch.dict(os.environ, {"DIYKEY_RAM_TAGS": ""}), \
+                mock.patch.object(nl_search, "_vocab", None):
+            for q, tag in (("firetruck", "fire truck"), ("fire engine", "fire truck"),
+                           ("ambulance", "ambulance"), ("school bus", "school bus"),
+                           ("tow truck", "tow truck")):
+                r = nl_search.parse(q)
+                tags = [t for k in r["keyTags"] for t in k["tags"]]
+                self.assertIn(tag, tags, q)
+
     def test_spellings_of_fire_truck(self):
         for q in ("firetruck", "fire truck", "fire engine", "fire trucks"):
             tags, types = self._tags(q)
