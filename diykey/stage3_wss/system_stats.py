@@ -176,7 +176,7 @@ def _read_npu_load_percent():
 IS_DARWIN = sys.platform == "darwin"
 _HOST_CPU_LOAD_INFO = 3       # mach/host_info.h
 _HOST_VM_INFO64 = 4           # mach/host_info.h
-_VM_INFO64_COUNT = 38         # sizeof(vm_statistics64_data_t) / sizeof(integer_t)
+_VM_INFO64_COUNT = 38         # words through internal_page_count (rev1; swapped_count follows)
 _libc = None
 
 

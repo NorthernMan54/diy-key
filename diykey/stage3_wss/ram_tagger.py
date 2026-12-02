@@ -304,12 +304,12 @@ def label_tag(tag):
     return noun in _LABEL_NOUNS or tag in UMBRELLA.values()
 
 
-
 # Deep-mode describe labels. Protect's sanitizeSessionLabels (M/594367:333, 7.3.70) drops any
 # label without "key:value" whose key is not in LABEL_NAMESPACES, so the bare RAM++ tags
 # _handle_describe used to send ("man", "red shirt") were all dropped (Mac B, 2026-11-16).
-# describe_labels emits the same key:value labels Protect's own convertRamTagsToLabels derives
-# from thumbnail tags (M/587258), plus animal `species` from the describe vocab (M/743534:210).
+# describe_labels emits Protect's own convertRamTagsToLabels key:value labels from thumbnail
+# tags (M/587258), with grey folded to gray and bicycle to bike, plus animal `species` from the
+# describe vocab (M/743534:210).
 # Vehicle and species labels need a detector box of that family in the frame, as Protect only
 # derives vehicleType/color for a vehicle object.
 _UPPER = {"shirt", "hoodie", "coat", "suit"}

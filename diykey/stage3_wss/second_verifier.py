@@ -14,8 +14,9 @@ own, which helps small or IR-washed objects.
 
 Verdicts follow the firmware's verifier (ui-infer-gateway second_verifier.py, fw 2.2.8): it
 has no "nothing there" class, so it keeps the camera's detection unless the model is sure of
-another type (top class prob >= 0.995), and reports min(det% + max(2, prob% / 20), 99) as the
-confidence of a kept one. Our detector's scores are YOLO confidences, not a classifier's
+another type (top class prob >= 0.995). When the detector agrees it reports
+min(det% + max(2, prob% / 20), 99); a weak other type keeps the camera's det%. Our detector's
+scores are YOLO confidences, not a classifier's
 softmax, and rarely pass 0.995, so another type wins at DIYKEY_VERIFY_OVERRIDE (default 0.8).
 No frame gives modelRunStatus "skipped", as the firmware's placeholder does.
 """

@@ -92,8 +92,8 @@ class TestDarwin(unittest.TestCase):
     @staticmethod
     def _vm_words():
         """vm_statistics64 as 32-bit words (uint64 fields take two). Every word gets a distinct
-        filler, and the four fields we read get distinct known values at their real indices,
-        so an off-by-one or wrong index changes the result."""
+        filler, and the four fields we read get known values at their real indices, so an
+        off-by-one index changes the result."""
         words = [9000 + i for i in range(38)]
         words[3] = 100     # wire_count
         words[22] = 20     # purgeable_count

@@ -72,8 +72,8 @@ ALIASES = {
     "squad car": "police car",
 }
 # Without DIYKEY_RAM_TAGS: only names checked against the fixture's enabled=true rows
-# (2026-11-07, ram_tags.csv from Protect 7.3.70; tests.test_nl_search re-checks when the
-# fixture is present). The old fallback also offered "grey", which Protect drops: a rule
+# (2026-11-07, ram_tags.csv from Protect 7.3.70; diykey/tests/test_ai_alarms.py re-checks when
+# the fixture is present). The old fallback also offered "grey", which Protect drops: a rule
 # "grey car" then still fired on "car", but "grey" alone stored ramTagIds=[] -- and once
 # embedding and ramTagIds are set (even []) the rule is never re-parsed (M/253677:19-22), so
 # it could never fire until edited.

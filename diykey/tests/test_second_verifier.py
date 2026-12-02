@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """second_verifier: box maths and verdicts that follow the firmware's verifier (fw 2.2.8
-ui-infer-gateway second_verifier.py: keep the detection unless sure of another type; kept
+ui-infer-gateway second_verifier.py: keep the detection unless sure of another type; agreeing
 confidence min(det% + max(2, prob%/20), 99); "skipped" without a frame)."""
 import os
 import sys

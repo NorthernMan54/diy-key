@@ -72,8 +72,8 @@ BACKENDS = ("mlx", "transformers", "off")
 
 _lock = threading.Lock()        # one inference at a time
 _load_lock = threading.Lock()
-_loaded = {}                    # (backend, model) -> callable(rgb, prompt) -> str
-_failed = set()                 # (backend, model) that failed to load: logged once
+_loaded = {}                    # (backend, model, mtime) -> inference callable
+_failed = set()                 # (backend, model, mtime) that failed to load: logged once
 _last_used = 0.0                # monotonic time of the last describe/attributes call
 
 
@@ -274,7 +274,8 @@ def parse_attribute_reply(text):
 
 def attributes(bgr, system_prompt, user_prompt, backend=None, max_tokens=None):
     """Protect key:value labels for one object crop (BGR) using Protect's describe prompt;
-    [] when off, unavailable, unparseable or on any error. backend: as describe()."""
+    [] when off, unavailable, unparseable or on any error. backend: callable(rgb, prompt,
+    system=..., max_tokens=...), unlike describe's (rgb, prompt)."""
     try:
         name = None
         if backend is None:
