@@ -16,7 +16,7 @@ did. Internally CPU/GPU are 0-100 and become 0-1 in the RPC; Memory is already 0
 used/total.
 
 macOS has no /proc or /sys, so every Linux reader returned None and the RPC sent 0.0 for
-everything (wasaga, 11-21 to 11-25). On Darwin, CPU ticks and memory come from mach
+everything (Mac A, 11-21 to 11-25). On Darwin, CPU ticks and memory come from mach
 host_statistics (the counters top and vm_stat use) and GPU load from the IOAccelerator
 "Device Utilization %" that ioreg reports, all without root or extra packages.
 """

@@ -2096,7 +2096,7 @@ if __name__ == "__main__":
 
 class TestDescribePrompts(_StateDirTest):
     """changeDescribePrompts (M/796872): Protect's own describe prompts, used for VLM attribute
-    labels in deep-mode describe when DIYKEY_DESCRIBE_ATTRS is on (Saul 2026-11-16)."""
+    labels in deep-mode describe when DIYKEY_DESCRIBE_ATTRS is on (Mac B, 2026-11-16)."""
     DEVICE = TestHandleAction.DEVICE
 
     def setUp(self):

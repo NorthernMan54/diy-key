@@ -7,7 +7,7 @@ results out of search and hides the dashboard's Edge AI Latency graph. ``diykey_
 writes a single ``hostssl`` rule for ``DIYKEY_CONSOLE_HOST`` when the cluster is created. A
 console that moves or re-adopts the key from another address then gets
 ``no pg_hba.conf entry for host "<new console>"`` (Protect aiprocessors.db.log, 2026-11-25,
-after Protect moved from 192.168.1.1 to 192.168.1.15), and the ucp4 side looks healthy.
+after Protect moved from 192.0.2.1 to 192.0.2.15), and the ucp4 side looks healthy.
 
 Before each ucp4 connection, ``ensure_console`` rewrites DIY-Key's own rule (the marker line
 and the ``hostssl unifi-protect unifi-protect <addr> scram-sha-256`` line right after it) for
@@ -215,8 +215,8 @@ def admits(address):
 def listens_on(bind_ip):
     """True when the server's ``listen_addresses`` covers ``bind_ip``.
 
-    Asked of the server, not by connecting: on Flynn (2026-11-25) a TCP connect from the Mac to
-    its own alias 192.168.1.18:5432 timed out while PostgreSQL listened there and Protect, from
+    Asked of the server, not by connecting: on Mac A (2026-11-25) a TCP connect from the Mac to
+    its own alias 192.0.2.18:5432 timed out while PostgreSQL listened there and Protect, from
     another host, connected fine."""
     raw = _query("SHOW listen_addresses;")[0][0]
     addrs = {a.strip() for a in raw.split(",") if a.strip()}

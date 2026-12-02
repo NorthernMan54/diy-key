@@ -19,7 +19,7 @@ import pg_access  # noqa: E402
 
 # What scripts/diykey_pg_init.sh appends, for the console it was set up with.
 INIT_BLOCK = ("\n# DIY-Key: only the Protect console, only over SSL.\n"
-              "hostssl unifi-protect unifi-protect 192.168.1.1/32 scram-sha-256\n")
+              "hostssl unifi-protect unifi-protect 192.0.2.1/32 scram-sha-256\n")
 STOCK = ("# TYPE  DATABASE        USER            ADDRESS                 METHOD\n"
          "local   all             all                                     trust\n"
          "host    all             all             127.0.0.1/32            scram-sha-256\n")
@@ -27,17 +27,17 @@ STOCK = ("# TYPE  DATABASE        USER            ADDRESS                 METHOD
 
 class TestRenderHba(unittest.TestCase):
     def test_moves_the_init_rule_to_the_new_console(self):
-        out = pg_access.render_hba(STOCK + INIT_BLOCK, "192.168.1.15")
-        self.assertNotIn("192.168.1.1/32", out)
+        out = pg_access.render_hba(STOCK + INIT_BLOCK, "192.0.2.15")
+        self.assertNotIn("192.0.2.1/32", out)
         self.assertTrue(out.endswith(
             pg_access.MARKER + "\n"
-            "hostssl unifi-protect unifi-protect 192.168.1.15/32 scram-sha-256\n"))
+            "hostssl unifi-protect unifi-protect 192.0.2.15/32 scram-sha-256\n"))
         self.assertEqual(out.count(pg_access.MARKER), 1)
         self.assertIn("host    all             all             127.0.0.1/32", out)
 
     def test_idempotent(self):
-        once = pg_access.render_hba(STOCK + INIT_BLOCK, "192.168.1.15")
-        self.assertEqual(pg_access.render_hba(once, "192.168.1.15"), once)
+        once = pg_access.render_hba(STOCK + INIT_BLOCK, "192.0.2.15")
+        self.assertEqual(pg_access.render_hba(once, "192.0.2.15"), once)
 
     def test_adds_a_block_to_a_file_without_one(self):
         out = pg_access.render_hba(STOCK, "10.0.0.2")
@@ -45,10 +45,10 @@ class TestRenderHba(unittest.TestCase):
         self.assertIn("hostssl unifi-protect unifi-protect 10.0.0.2/32 scram-sha-256", out)
 
     def test_keeps_a_users_own_lan_rule(self):
-        lan = "hostssl unifi-protect unifi-protect 192.168.1.0/24 scram-sha-256\n"
-        out = pg_access.render_hba(STOCK + lan + INIT_BLOCK, "192.168.1.15")
+        lan = "hostssl unifi-protect unifi-protect 192.0.2.0/24 scram-sha-256\n"
+        out = pg_access.render_hba(STOCK + lan + INIT_BLOCK, "192.0.2.15")
         self.assertIn(lan, out)
-        self.assertNotIn("192.168.1.1/32", out)
+        self.assertNotIn("192.0.2.1/32", out)
 
     def test_ipv6(self):
         self.assertIn("fd00::5/128", pg_access.render_hba(STOCK, "fd00::5"))
@@ -56,7 +56,7 @@ class TestRenderHba(unittest.TestCase):
 
 class TestConsoleAddress(unittest.TestCase):
     def test_literal(self):
-        self.assertEqual(pg_access.console_address("192.168.1.15"), "192.168.1.15")
+        self.assertEqual(pg_access.console_address("192.0.2.15"), "192.0.2.15")
 
     def test_name_is_resolved(self):
         with mock.patch.object(pg_access.socket, "gethostbyname", return_value="10.1.2.3"):
@@ -69,35 +69,35 @@ class TestConsoleAddress(unittest.TestCase):
 
 
 class TestAdmits(unittest.TestCase):
-    def _admits(self, rows, address="192.168.1.15"):
+    def _admits(self, rows, address="192.0.2.15"):
         with mock.patch.object(pg_access, "_query", return_value=rows):
             return pg_access.admits(address)
 
     def test_exact_rule(self):
-        self.assertTrue(self._admits([["unifi-protect", "unifi-protect", "192.168.1.15",
+        self.assertTrue(self._admits([["unifi-protect", "unifi-protect", "192.0.2.15",
                                        "255.255.255.255"]]))
 
     def test_old_console_only(self):
-        self.assertFalse(self._admits([["unifi-protect", "unifi-protect", "192.168.1.1",
+        self.assertFalse(self._admits([["unifi-protect", "unifi-protect", "192.0.2.1",
                                         "255.255.255.255"]]))
 
     def test_lan_rule_or_all(self):
-        self.assertTrue(self._admits([["all", "all", "192.168.1.0", "255.255.255.0"]]))
+        self.assertTrue(self._admits([["all", "all", "192.0.2.0", "255.255.255.0"]]))
         self.assertTrue(self._admits([["unifi-protect", "all", "all", ""]]))
 
     def test_other_database(self):
-        self.assertFalse(self._admits([["other", "unifi-protect", "192.168.1.15",
+        self.assertFalse(self._admits([["other", "unifi-protect", "192.0.2.15",
                                         "255.255.255.255"]]))
 
 
 class TestListensOn(unittest.TestCase):
-    def _listens(self, value, ip="192.168.1.18"):
+    def _listens(self, value, ip="192.0.2.18"):
         with mock.patch.object(pg_access, "_query", return_value=[[value]]):
             return pg_access.listens_on(ip)
 
     def test_own_address(self):
-        self.assertTrue(self._listens("192.168.1.18"))
-        self.assertTrue(self._listens("localhost, 192.168.1.18"))
+        self.assertTrue(self._listens("192.0.2.18"))
+        self.assertTrue(self._listens("localhost, 192.0.2.18"))
 
     def test_wildcards(self):
         self.assertTrue(self._listens("*"))
@@ -105,7 +105,7 @@ class TestListensOn(unittest.TestCase):
         self.assertTrue(self._listens("::", ip="fd00::5"))
 
     def test_other_address(self):
-        self.assertFalse(self._listens("192.168.1.23"))
+        self.assertFalse(self._listens("192.0.2.23"))
         self.assertFalse(self._listens("localhost"))
 
 
@@ -128,7 +128,7 @@ class TestEnsureConsole(unittest.TestCase):
     """The flow with PostgreSQL mocked: what gets synced, reloaded and reported."""
 
     def _run(self, *, changed=True, errors=(), reloaded=True, admitted=True, listening=True,
-             env=None, host="192.168.1.15"):
+             env=None, host="192.0.2.15"):
         calls = []
         patches = [
             mock.patch.object(pg_access, "sync_hba",
@@ -144,20 +144,20 @@ class TestEnsureConsole(unittest.TestCase):
         for p in patches:
             p.start()
             self.addCleanup(p.stop)
-        ok = pg_access.ensure_console(host, bind_ip="192.168.1.18", session_check_delay=0)
+        ok = pg_access.ensure_console(host, bind_ip="192.0.2.18", session_check_delay=0)
         return ok, calls
 
     def test_new_console_is_synced_and_reloaded(self):
         with self.assertLogs("pg-access", level="INFO") as logs:
             ok, calls = self._run()
         self.assertTrue(ok)
-        self.assertEqual(calls, [("sync", "192.168.1.15"), "reload"])
+        self.assertEqual(calls, [("sync", "192.0.2.15"), "reload"])
         self.assertIn("rule updated and reloaded", "\n".join(logs.output))
 
     def test_unchanged_file_is_not_reloaded(self):
         ok, calls = self._run(changed=False)
         self.assertTrue(ok)
-        self.assertEqual(calls, [("sync", "192.168.1.15")])
+        self.assertEqual(calls, [("sync", "192.0.2.15")])
 
     def test_parse_errors_stop_the_reload(self):
         with self.assertLogs("pg-access", level="WARNING") as logs:
@@ -177,12 +177,12 @@ class TestEnsureConsole(unittest.TestCase):
         with self.assertLogs("pg-access", level="WARNING") as logs:
             ok, _ = self._run(listening=False)
         self.assertTrue(ok)  # the session check still runs and has the last word
-        self.assertIn("listen_addresses doesn't include 192.168.1.18", "\n".join(logs.output))
+        self.assertIn("listen_addresses doesn't include 192.0.2.18", "\n".join(logs.output))
 
     def test_no_postgres_on_this_host(self):
         with mock.patch.object(pg_access, "psql_cmd", return_value=(None, "no DIYKEY_PG_SOCKET")):
             with self.assertLogs("pg-access", level="INFO") as logs:
-                self.assertFalse(pg_access.ensure_console("192.168.1.15"))
+                self.assertFalse(pg_access.ensure_console("192.0.2.15"))
         self.assertIn("not checked", "\n".join(logs.output))
 
 
@@ -193,7 +193,7 @@ class TestSessionCheck(unittest.TestCase):
     def test_session_seen(self):
         with mock.patch.object(pg_access, "protect_sessions", return_value=5):
             with self.assertLogs("pg-access", level="INFO") as logs:
-                pg_access._check_session_later(self.gen, "192.168.1.15", 4, 0)
+                pg_access._check_session_later(self.gen, "192.0.2.15", 4, 0)
         self.assertIn("opened 1 session", "\n".join(logs.output))
 
     def test_no_session_quotes_the_refusals(self):
@@ -201,19 +201,19 @@ class TestSessionCheck(unittest.TestCase):
         self.addCleanup(shutil.rmtree, d)
         log_path = os.path.join(d, "postgres.log")
         with open(log_path, "w") as f:
-            f.write('2026-11-25 FATAL:  no pg_hba.conf entry for host "192.168.1.15", user '
+            f.write('2026-11-25 FATAL:  no pg_hba.conf entry for host "192.0.2.15", user '
                     '"unifi-protect", database "unifi-protect", SSL encryption\n')
         with mock.patch.object(pg_access, "protect_sessions", return_value=4), \
                 mock.patch.dict(os.environ, {"DIYKEY_PG_LOG": log_path}):
             with self.assertLogs("pg-access", level="WARNING") as logs:
-                pg_access._check_session_later(self.gen, "192.168.1.15", 4, 0)
+                pg_access._check_session_later(self.gen, "192.0.2.15", 4, 0)
         out = "\n".join(logs.output)
         self.assertIn("no session from Protect", out)
-        self.assertIn('no pg_hba.conf entry for host "192.168.1.15"', out)
+        self.assertIn('no pg_hba.conf entry for host "192.0.2.15"', out)
 
     def test_superseded_check_stays_quiet(self):
         with mock.patch.object(pg_access, "protect_sessions") as sessions:
-            pg_access._check_session_later(self.gen - 1, "192.168.1.15", 4, 0)
+            pg_access._check_session_later(self.gen - 1, "192.0.2.15", 4, 0)
         sessions.assert_not_called()
 
 
@@ -272,18 +272,18 @@ class TestAgainstRealPostgres(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def test_moves_the_rule_reloads_and_verifies(self):
-        self.assertFalse(pg_access.admits("192.168.1.15"))
+        self.assertFalse(pg_access.admits("192.0.2.15"))
         before = pg_access._conf_load_time()
-        self.assertTrue(pg_access.ensure_console("192.168.1.15", bind_ip="127.0.0.1",
+        self.assertTrue(pg_access.ensure_console("192.0.2.15", bind_ip="127.0.0.1",
                                                  session_check_delay=0))
-        self.assertTrue(pg_access.admits("192.168.1.15"))
-        self.assertFalse(pg_access.admits("192.168.1.1"))
+        self.assertTrue(pg_access.admits("192.0.2.15"))
+        self.assertFalse(pg_access.admits("192.0.2.1"))
         self.assertNotEqual(pg_access._conf_load_time(), before)
         with open(os.path.join(self.data, "pg_hba.conf")) as f:
             self.assertEqual(f.read().count(pg_access.MARKER), 1)
         # Second connect to the same console: nothing to change.
         with mock.patch.object(pg_access, "reload") as reload:
-            self.assertTrue(pg_access.ensure_console("192.168.1.15", bind_ip="127.0.0.1",
+            self.assertTrue(pg_access.ensure_console("192.0.2.15", bind_ip="127.0.0.1",
                                                      session_check_delay=0))
         reload.assert_not_called()
 

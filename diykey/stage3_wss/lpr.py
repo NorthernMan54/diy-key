@@ -434,7 +434,7 @@ def build_lpr(camera_id, event_id, frames, vehicle_meta, start_ms=None, reader=N
         # No plate snapshot (lprSnapshots stays []): Protect saves each one as its own
         # licensePlate object, and only vehicle objects are linked to the plate's named group,
         # so the License Plates page showed a second, unnamed plate-crop card next to the car
-        # (Driveway DFSC305, 2026-11-21). The plate number rides on the vehicle object alone.
+        # (Driveway, 2026-11-21). The plate number rides on the vehicle object alone.
         snap_id = tid + PLATE_TRACKER_OFFSET
         fh, fw = b["frame"].shape[:2]
         tracks.append({"timestamp": int(b["ts"]), "descriptors": [plate_descriptor(

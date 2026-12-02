@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """ram_tagger.describe_labels: deep-mode describe labels must be key:value, or Protect's
-sanitizeSessionLabels (M/594367:333) drops them (Saul 2026-11-16: every bare tag was dropped)."""
+sanitizeSessionLabels (M/594367:333) drops them (Mac B, 2026-11-16: every bare tag was dropped)."""
 import os
 import sys
 import unittest

@@ -35,7 +35,7 @@ Open items for the macOS / Protect 7.3.70 work. Newest first within each section
   (M/667685) and the key advertises `supportDeepMode`/`supportVlm` (M/387031:24). DIY-Key
   advertises them only with `DIYKEY_DEEP_MODE=1` and a working `DIYKEY_VLM`. Check on Mac A:
   `grep -o "'supportDeepMode': [A-Za-z]*\|'aiMode': '[a-z]*'" logs/diykey.log | sort | uniq -c`
-  and for `modelMode` in `changeAiInferAgentSettings`. Saul's log has only `aiMode: basic`.
+  and for `modelMode` in `changeAiInferAgentSettings`. Mac B's log has only `aiMode: basic`.
 - **Session search needs e5** (2026-11-18, built, not live-checked): Protect's session search
   encodes the query with `NL_PARSE {model: multilingual-e5-small}` and drops any reply that isn't
   that model at 384-d (M/409403). DIY-Key answered with CLIP, so `/detection-sessions/search`
@@ -73,7 +73,7 @@ Open items for the macOS / Protect 7.3.70 work. Newest first within each section
   vs ubv or parallel fetches (Mac B and console measurements, 2026-11-10). Prefetch hides most of
   it; nothing to fix on our side unless it gets worse.
 - ~~**"Failed to get device details from Network application … 404"**~~ parked 2026-11-16
-  (Saul, harmless noise). Protect's `networkApp.deviceInfo` (M/727717:34-71) GETs
+  (Mac B, harmless noise). Protect's `networkApp.deviceInfo` (M/727717:34-71) GETs
   `{networkAppApi}/devices/<mac>/details` from (a) the Wi-Fi state refresh every 60 s for
   connected non-bridge devices (Network app >= 7.4.40, M/620729:18) and (b) the camera uplink
   lookup 100 s after each camera connects (M/408614:21). A 404 is logged at error level and
@@ -90,10 +90,10 @@ Open items for the macOS / Protect 7.3.70 work. Newest first within each section
 
 - `NL_PARSE` plurals and the firmware word linker (`DIYKEY_WORD_LINKER`, on Mac A since
   2026-11-11): search "trees" / "pickup" and check the log line `nl-search word linker: ... words`.
-- ~~**Person re-ID search**~~ working 2026-11-16 (Saul, live on the console). UI: open a
+- ~~**Person re-ID search**~~ working 2026-11-16 (Mac B, live on the console). UI: open a
   recording, overlay menu -> ReID, pause ("Pause to start Edge AI analysis"), tap a person ->
   "Showing N ReID Results" (last 24 h). Gate (swai.js): camera `smartDetectTypes` non-empty plus
-  an available `isSearchHost` aiprocessor (DIY Key - Flynn). Route `GET
+  an available `isSearchHost` aiprocessor (DIY Key - Mac A). Route `GET
   /detection-reidentify/search/:tempId` (M/909595) searches with the tapped OSNet vector,
   `minSimilarity = 100 - (20 + sensitivity/10)`. Matches are poor (box crop with background, not
   the firmware's silhouette; loose cutoff; IR crops); measuring OSNet same/different-person
@@ -115,7 +115,7 @@ firmware: confirm each field and action from Protect's code or a live capture be
 - ~~**Person attributes**~~ folded into describe labels 2026-11-16: the firmware's PAR engines
   (`SmartPAR_*`, `SmartMM_*`) are TensorRT (NVIDIA only); Protect's person/face describe prompts
   ask for the same attributes, answered by the VLM path above.
-- **Describe labels: built 2026-11-16 (Saul), not live-checked.** Tags -> key:value labels
+- **Describe labels: built 2026-11-16 (Mac B), not live-checked.** Tags -> key:value labels
   (`ram_tagger.describe_labels`: gender, clothingType, upper/lowerClothingColor, accessory,
   vehicleType + color, species, carrying:package). `changeDescribePrompts` (M/796872) is stored
   (`state/describe_prompts.json`, hash echoed as `featureFlags.describeConfigHash`, cleared on
@@ -125,7 +125,7 @@ firmware: confirm each field and action from Protect's code or a live capture be
   "changeDescribePrompts: N prompt(s)"), how good InternVL3.5-1B's JSON is ("describe
   attributes (person): [...]" vs "no labels in reply"), and the extra seconds per describe.
   Still missing: footwear (Protect drops it); vehicleBrand without the VLM path.
-- ~~**Package attribute**~~ built 2026-11-16 (Saul): `describe_labels` sends
+- ~~**Package attribute**~~ built 2026-11-16 (Mac B): `describe_labels` sends
   `carrying:package` for a person frame with a package/parcel/box tag (Protect's `carry` map
   has no package, but `carrying:` passes the sanitizer). Not live-checked in Find Anything.
 - **Support bundle**: `getSupportInfo` is ack-only. Return a bundle with our logs, queue stats and
@@ -150,7 +150,7 @@ firmware: confirm each field and action from Protect's code or a live capture be
 - Session search: Protect also asks `NL_PARSE` for `multilingual-e5-small` (384-d,
   `smartDetectSessionsSearch.descEmbedding`); DIY-Key answers with CLIP, which Protect ignores.
 - `speechToText` (the firmware runs whisper `ggml-base.en` in ui-stt-agent).
-- **PPE (`ppe_mlabel`) is answered wrongly** (Saul 2026-11-16, Protect 7.3.70 DS + AI Key
+- **PPE (`ppe_mlabel`) is answered wrongly** (Mac B, 2026-11-16, Protect 7.3.70 DS + AI Key
   2.2.8 firmware). `ucp4_client` treats `ppe_mlabel` like `second_verifier_mlabel`
   (person/vehicle/animal verdicts); the real model is helmet/vest:
   - Protect's Rust DS (`src/services/ppe/service.rs`, `ppe.log`) batches per camera, captures a
@@ -176,7 +176,7 @@ firmware: confirm each field and action from Protect's code or a live capture be
 
 ## Operations
 
-- **Resource baseline, Mac A, 2026-11-16** (`wasaga` on 037486e, up 34 h, 2 task workers):
+- **Resource baseline, Mac A, 2026-11-16** (commit 037486e, up 34 h, 2 task workers):
   - diy-key: 5.8 GB footprint, 55 CPU-min in 34 h (~2.7 % of a core on average, idle between
     events); 770 events (~22/h): total median 5.1 s, p90 11.3 s; queue wait median 0, p90 1 ms;
     tagging median 3.1 s; clip fetch wait median 2.2 s, p90 10.2 s (console side).

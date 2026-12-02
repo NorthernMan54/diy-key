@@ -307,7 +307,7 @@ def label_tag(tag):
 
 # Deep-mode describe labels. Protect's sanitizeSessionLabels (M/594367:333, 7.3.70) drops any
 # label without "key:value" whose key is not in LABEL_NAMESPACES, so the bare RAM++ tags
-# _handle_describe used to send ("man", "red shirt") were all dropped (Saul 2026-11-16).
+# _handle_describe used to send ("man", "red shirt") were all dropped (Mac B, 2026-11-16).
 # describe_labels emits the same key:value labels Protect's own convertRamTagsToLabels derives
 # from thumbnail tags (M/587258), plus animal `species` from the describe vocab (M/743534:210).
 # Vehicle and species labels need a detector box of that family in the frame, as Protect only

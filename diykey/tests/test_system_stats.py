@@ -87,7 +87,7 @@ class TestCollect(unittest.TestCase):
 
 
 class TestDarwin(unittest.TestCase):
-    """macOS readers: wasaga sent 0.0 for CPU/GPU/Memory because only /proc was read."""
+    """macOS readers: Mac A sent 0.0 for CPU/GPU/Memory because only /proc was read."""
 
     @staticmethod
     def _vm_words():
