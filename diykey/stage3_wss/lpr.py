@@ -400,6 +400,7 @@ def build_lpr(camera_id, event_id, frames, vehicle_meta, start_ms=None, reader=N
                 best[tid] = {"text": text, "conf": conf, "ts": ts, "coord": coord,
                              "frame": frame, "box_px": (ox + x1, oy + y1, ox + x2, oy + y2),
                              "label": roi.get("label") or m.get("label"),
+                             "roi_conf": roi.get("confidence"),
                              "attrs": roi.get("attributes") or {}}
     if not best:
         return None
@@ -427,8 +428,9 @@ def build_lpr(camera_id, event_id, frames, vehicle_meta, start_ms=None, reader=N
         # (M/785414:47-55), dropping the camera's confidence, and the detected-thumbnail card
         # takes its confidence from attributes.confidence (M/482984:249). attributeSchema is
         # passthrough, so a 0-100 confidence survives: the camera's own when the roi carries
-        # one, else the plate read's.
-        roi_conf = b["attrs"].get("confidence") if isinstance(b["attrs"], dict) else None
+        # one, else the plate read's. Protect sends it at roi level (task_meta._roi_derived_metas
+        # and second_verifier both read roi["confidence"]), not inside attributes.
+        roi_conf = b.get("roi_conf")
         attrs[str(tid)] = {**entry, "confidence": roi_conf if isinstance(roi_conf, (int, float))
                            else plate_conf}
         # No plate snapshot (lprSnapshots stays []): Protect saves each one as its own

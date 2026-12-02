@@ -137,7 +137,7 @@ class BuildLprTest(unittest.TestCase):
 
     def test_vehicle_keeps_camera_confidence(self):
         m = _meta(1, 3)
-        m["roi"]["attributes"] = {"confidence": 91}
+        m["roi"]["confidence"] = 91
         j, _ = lpr.build_lpr("c", "e", {1: _frame()}, [m],
                              reader=_reader([[("CLVA684", 0.874, BOX)]]))
         self.assertEqual(j["lprAttrs"]["3"]["confidence"], 91)
