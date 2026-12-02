@@ -215,6 +215,7 @@ def describe(bgr, backend=None, context=None, crop_top=True):
     event, what to ignore). crop_top: see preprocess.
     """
     try:
+        name = None
         if backend is None:
             name = os.environ.get("DIYKEY_VLM", "off").strip().lower()
             if name not in ("mlx", "transformers"):
@@ -222,13 +223,18 @@ def describe(bgr, backend=None, context=None, crop_top=True):
                     _failed.add(("bad", name))
                     log.warning("DIYKEY_VLM=%r unknown (want %s)", name, BACKENDS)
                 return None
-            backend = _get_backend(name, os.environ.get("DIYKEY_VLM_MODEL", ""))
-            if backend is None:
-                return None
         rgb = preprocess(bgr, crop_top=crop_top)
         prompt = f"{PROMPT}\n{context}" if context else PROMPT
         with _lock:
             _touch()
+            if backend is None:
+                # Resolve under the lock. The sweep takes the same lock before it clears the
+                # registry; without it a backend looked up here could be dropped before the
+                # call, leaving this thread on a model the registry no longer knows and the
+                # next event loading a second copy.
+                backend = _get_backend(name, os.environ.get("DIYKEY_VLM_MODEL", ""))
+                if backend is None:
+                    return None
             raw = backend(rgb, prompt)
         return postprocess(raw) or None
     except Exception as e:
@@ -270,16 +276,20 @@ def attributes(bgr, system_prompt, user_prompt, backend=None, max_tokens=None):
     """Protect key:value labels for one object crop (BGR) using Protect's describe prompt;
     [] when off, unavailable, unparseable or on any error. backend: as describe()."""
     try:
+        name = None
         if backend is None:
             name = os.environ.get("DIYKEY_VLM", "off").strip().lower()
             if name not in ("mlx", "transformers"):
                 return []
-            backend = _get_backend(name, os.environ.get("DIYKEY_VLM_MODEL", ""))
-            if backend is None:
-                return []
         rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
         with _lock:
             _touch()
+            if backend is None:
+                # Same reason as describe(): the sweep must not clear the registry between
+                # the lookup and the call.
+                backend = _get_backend(name, os.environ.get("DIYKEY_VLM_MODEL", ""))
+                if backend is None:
+                    return []
             raw = backend(rgb, user_prompt, system=system_prompt,
                           max_tokens=max_tokens or ATTR_MAX_NEW_TOKENS)
         labels = parse_attribute_reply(getattr(raw, "text", raw))

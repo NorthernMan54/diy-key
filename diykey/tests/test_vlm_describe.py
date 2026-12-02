@@ -164,3 +164,57 @@ class TestAttributes(unittest.TestCase):
         out = vd.attributes(np.zeros((4, 4, 3), dtype=np.uint8), "S", "U",
                                       backend=mock.Mock(side_effect=RuntimeError("boom")))
         self.assertEqual(out, [])
+
+
+class SweepRaceTest(unittest.TestCase):
+    """The idle sweep clears the registry under _lock. The lookup must happen under the same
+    lock, or a sweep landing between lookup and call deregisters a backend this thread is
+    about to use and the next event loads a second copy."""
+
+    def setUp(self):
+        vd._loaded.clear()
+        vd._failed.clear()
+        saved = vd._last_used
+        self.addCleanup(vd._loaded.clear)
+        self.addCleanup(vd._failed.clear)
+        self.addCleanup(setattr, vd, "_last_used", saved)
+        vd._loaded[("transformers", "m", None)] = mock.Mock()
+        vd._last_used = 0.0
+
+    def test_describe_resolves_under_the_lock(self):
+        backend = vd._loaded[("transformers", "m", None)]
+        backend.return_value = "described"
+        real_get = vd._get_backend
+        sweep = {}
+
+        def get_then_sweep(name, model):
+            fn = real_get(name, model)
+            # idle_s=0 leaves the lock as the only thing that can refuse the sweep
+            sweep["unloaded"] = vd.unload_if_idle(0)
+            return fn
+
+        env = {"DIYKEY_VLM": "transformers", "DIYKEY_VLM_MODEL": "m"}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(vd, "_get_backend", side_effect=get_then_sweep), \
+                mock.patch.object(vd, "postprocess", return_value="ok"):
+            self.assertEqual(vd.describe(_frame(32, 32)), "ok")
+        self.assertFalse(sweep["unloaded"])
+        self.assertIn(("transformers", "m", None), vd._loaded)
+
+    def test_attributes_resolves_under_the_lock(self):
+        backend = vd._loaded[("transformers", "m", None)]
+        backend.return_value = '{"description": "d", "labels": ["accessory:hat"]}'
+        real_get = vd._get_backend
+        sweep = {}
+
+        def get_then_sweep(name, model):
+            fn = real_get(name, model)
+            sweep["unloaded"] = vd.unload_if_idle(0)
+            return fn
+
+        env = {"DIYKEY_VLM": "transformers", "DIYKEY_VLM_MODEL": "m"}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(vd, "_get_backend", side_effect=get_then_sweep):
+            self.assertEqual(vd.attributes(_frame(32, 32), "SYS", "USER"), ["accessory:hat"])
+        self.assertFalse(sweep["unloaded"])
+        self.assertIn(("transformers", "m", None), vd._loaded)
