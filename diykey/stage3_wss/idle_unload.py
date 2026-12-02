@@ -17,6 +17,7 @@ import logging
 import os
 import sys
 import threading
+import math
 import time
 
 log = logging.getLogger("diykey.idle_unload")
@@ -33,7 +34,9 @@ def idle_seconds(env=None):
         if raw.strip():
             log.warning("DIYKEY_IDLE_UNLOAD_MIN=%r is not a number; idle unload off", raw)
         return 0
-    return int(minutes * 60) if minutes > 0 else 0
+    if not math.isfinite(minutes) or minutes <= 0:
+        return 0
+    return int(minutes * 60)
 
 
 def free_accelerator_caches():

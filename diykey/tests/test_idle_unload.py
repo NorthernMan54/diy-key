@@ -18,7 +18,7 @@ class TestSetting(unittest.TestCase):
         self.assertEqual(idle_unload.idle_seconds({"DIYKEY_IDLE_UNLOAD_MIN": "0.5"}), 30)
 
     def test_off_when_unset_zero_or_bad(self):
-        for v in ("", "0", "-5", "soon"):
+        for v in ("", "0", "-5", "soon", "inf", "1e999", "nan"):
             self.assertEqual(idle_unload.idle_seconds({"DIYKEY_IDLE_UNLOAD_MIN": v}), 0, v)
         self.assertEqual(idle_unload.idle_seconds({}), 0)
 
