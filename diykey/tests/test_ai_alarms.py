@@ -332,8 +332,6 @@ class TestTimePhrases(unittest.TestCase):
         self.assertIn("police car", tags)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestEmergencyVehicles(_VocabCase):
@@ -400,3 +398,7 @@ class TestExactOnlyForDetectorLabels(TestEmergencyVehicles):
 
     def test_car_still_exact(self):
         self.assertTrue(nl_search.parse("car").get("exact_match"))
+
+
+if __name__ == "__main__":
+    unittest.main()

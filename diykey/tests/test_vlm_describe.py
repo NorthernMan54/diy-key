@@ -71,7 +71,7 @@ class DescribeTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"DIYKEY_VLM": "mlx",
                                           "DIYKEY_VLM_MODEL": "x/none"}), \
                 mock.patch.object(vd, "_mlx_backend", side_effect=ImportError("no")):
-            vd._failed.discard(("mlx", "x/none"))
+            vd._failed.discard(("mlx", "x/none", None))
             self.assertIsNone(vd.describe(_frame(64, 64)))
 
     def test_fake_backend_gets_rgb_and_prompt(self):
@@ -134,8 +134,6 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(shapes[1][:2], (90, 64))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestAttributes(unittest.TestCase):
@@ -218,3 +216,7 @@ class SweepRaceTest(unittest.TestCase):
             self.assertEqual(vd.attributes(_frame(32, 32), "SYS", "USER"), ["accessory:hat"])
         self.assertFalse(sweep["unloaded"])
         self.assertIn(("transformers", "m", None), vd._loaded)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -2090,8 +2090,6 @@ class TestNlSearchReply(unittest.TestCase):
                          "https://10.0.0.5:7444/internal/image/i1")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestDescribePrompts(_StateDirTest):
@@ -2168,3 +2166,7 @@ class TestDescribePrompts(_StateDirTest):
         labels, attrs = self._attrs([("dog", 0.9, (200, 40, 40, 100))])  # no animal prompt
         self.assertEqual(labels, [])
         attrs.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()

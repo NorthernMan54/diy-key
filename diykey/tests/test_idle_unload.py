@@ -76,7 +76,8 @@ class TestVlmUnload(unittest.TestCase):
         self.assertGreater(vlm_describe._last_used, 0.0)
 
     def test_prewarm_skips_when_loaded_or_off(self):
-        self.assertIsNone(vlm_describe.prewarm())  # loaded
+        with mock.patch.dict(os.environ, {"DIYKEY_VLM": "mlx"}):
+            self.assertIsNone(vlm_describe.prewarm())  # loaded
         vlm_describe._loaded.clear()
         with mock.patch.dict(os.environ, {"DIYKEY_VLM": "off"}):
             self.assertIsNone(vlm_describe.prewarm())

@@ -183,8 +183,6 @@ class TestFirmwarePin(unittest.TestCase):
                          "aikey.rk3588.v2.2.8.0.emu.260901.0000")
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class TestDebugLoggers(unittest.TestCase):
@@ -197,3 +195,7 @@ class TestDebugLoggers(unittest.TestCase):
         self.assertEqual(logging.getLogger("diykey.t1").level, logging.DEBUG)
         self.assertEqual(logging.getLogger("diykey.t2").level, logging.DEBUG)
         self.assertEqual(logging.getLogger("diykey.t3").level, logging.NOTSET)
+
+
+if __name__ == "__main__":
+    unittest.main()
