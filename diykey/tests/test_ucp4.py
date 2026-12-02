@@ -1291,7 +1291,7 @@ class TestRecognizePostVlm(_RecognizeTest):
     def test_earliest_frame_wins_a_tie(self):
         frames = {1: "a", 2: "b"}
         meta = [{"ts": 2, "roi": [{"confidence": 80}]}, {"ts": 1, "roi": [{"confidence": 80}]}]
-        self.assertEqual(ucp4_client._vlm_frame({"thumbnailMeta": meta}, frames), "b")
+        self.assertEqual(ucp4_client._vlm_frame({"thumbnailMeta": meta}, frames), "a")
 
 
 class TestVlmEventContext(_RecognizeTest):

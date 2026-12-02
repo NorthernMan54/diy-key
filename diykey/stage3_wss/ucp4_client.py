@@ -1503,7 +1503,8 @@ def _vlm_key_ms(body, frames):
         if ts in frames:
             sums[ts] = sums.get(ts, 0.0) + conf
     if sums:
-        return max(sums, key=lambda ts: sums[ts])  # dicts keep order: first max wins
+        top = max(sums.values())
+        return min(ts for ts, total in sums.items() if total == top)
     for ms in list(body.get("thumbnailMs") or []) + sorted(body.get("keyMoments") or []):
         if ms in frames:
             return ms
