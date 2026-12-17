@@ -5,7 +5,7 @@ import {BACKENDS, BLANK_OK, LANGS, helpOf, isServer, labelOf, langName, lowerFir
 import {camIds, cameras, camsHTML} from "./cameras.js";
 import {cloud, cloudHTML, cloudLine, cloudMenu, cloudModelName, cloudProblem, svcHTML, svcNow} from "./cloud.js";
 import {EP, EP_PH} from "./data.js";
-import {DEVS, devSlots, rowDev, rowDevIds} from "./devices.js";
+import {DEVS, devChoice, devName, devSlots, rowDev, rowDevIds} from "./devices.js";
 import {matches, refOf} from "./lookup.js";
 import {render} from "./main.js";
 import {STEPS, expOf, jobName, jobState} from "./model-files.js";
@@ -149,7 +149,7 @@ export function devHTML(r) {
     const d = rowDev(r, id), fk = ' data-fk="d-' + r.id + id + '"';
     return d.why ? '<button type="button" class="no"' + fk + ' data-why="' + esc(sentence(d.why)) + '" title="' + esc(sentence(d.why)) + '" aria-label="Why not ' + DEVS[id] + '?">–</button>' :
       d.fixed ? '<button type="button" class="fixed" aria-pressed="true" disabled title="Runs on the CPU only">' + DEVS[id] + '</button>' :
-      '<button type="button"' + fk + ' data-dev="' + r.id + "|" + id + '" aria-pressed="' + !!d.on + '"' + (d.on && fell && fell !== id ? ' class="fell" title="Chosen, but it runs on the ' + DEVS[fell] + '"' : "") + '>' + DEVS[id] + '</button>';
+      '<button type="button"' + fk + ' data-dev="' + r.id + "|" + id + '" aria-pressed="' + !!d.on + '"' + (d.on && fell && fell !== id ? ' class="fell" title="Chosen, but it runs on the ' + esc(devName(r, fell)) + '"' : ' title="' + esc((devChoice(r, id) || {}).detail || "") + '"') + '>' + esc(devName(r, id)) + '</button>';
   }).join("") + '</div>';
 }
 export function rowHTML(r) {
