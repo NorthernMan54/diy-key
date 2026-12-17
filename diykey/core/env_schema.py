@@ -447,7 +447,7 @@ DEVICES = {
     "enhance": {"kind": "key", "key": "DIYKEY_FACE_ENHANCE_PROVIDER", "choices": [
         {"id": "coreml", "label": "Core ML", "detail": "Apple GPU and Neural Engine, else "
                                                        "the CPU", "value": "", "needs": "apple"},
-        {"id": "mlprogram", "label": "Low memory",
+        {"id": "mlprogram", "label": "ANE",
          "detail": "Core ML MLProgram: far less memory; macOS picks the GPU, Neural "
                    "Engine or CPU",
          "value": "mlprogram", "needs": "apple"},

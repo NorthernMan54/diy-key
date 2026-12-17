@@ -16,7 +16,7 @@ export function devMatch(m, get) {
   return c ? c.id : "";
 }
 export const curDev = (m) => arr(m.device.keys).some((k) => k in S.edits) ? devMatch(m, curVal) : savedDev(m);
-export const DEVS = {cpu: "CPU", gpu: "GPU", npu: "NPU", coreml: "Core ML", mlprogram: "Low memory"};
+export const DEVS = {cpu: "CPU", gpu: "GPU", npu: "NPU", coreml: "Core ML", mlprogram: "ANE"};
 // On a Mac the default choice can be the GPU or Core ML, so the key's own label wins.
 export function devChoice(r, id) {
   for (const m of rowMods(r)) {
