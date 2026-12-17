@@ -317,7 +317,8 @@ SECTIONS = [
         key("DIYKEY_PACKAGE_CAMERAS", "<camera id>,<camera id>", "Off for every camera unless listed."),
         key("DIYKEY_PACKAGE_MIN", "0.25", "Detector score a parcel needs (0.1 more without RAM++)."),
         key("DIYKEY_PACKAGE_FRAMES", "2", "How many of the event's last key frames are searched."),
-        key("DIYKEY_PACKAGE_DEVICE", "CPU-OV", "CPU-OV or GPU (OpenVINO); unset = onnxruntime on the CPU."),
+        key("DIYKEY_PACKAGE_DEVICE", "CPU-OV", "CPU-OV or GPU (OpenVINO), or CPU; unset "
+            "= the Apple GPU through Core ML on a Mac, onnxruntime on the CPU elsewhere."),
     ], note="Parcels left in view of the listed cameras become package detections on their events, once "
             "per delivery. Not Protect's own Package detection.",
         notes={DOCKER: "In the image only when built with DIYKEY_WITH_PACKAGE=1."}),

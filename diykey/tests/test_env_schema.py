@@ -346,6 +346,16 @@ class TestDevices(unittest.TestCase):
             DIYKEY_REID_MODEL="/m/osnet.onnx").values()), {"CPU"})
         self.assertEqual(self._default_labels(_hw(apple=True))["tags"], "CPU")
 
+    def test_a_mac_package_label_follows_the_setting_and_the_loaded_model(self):
+        def label(where="", **extra):
+            return features.describe_device(
+                "package", _values(DIYKEY_PACKAGE_MODEL="/m/owl.onnx", **extra),
+                _hw(apple=True), where=where)["choices"][0]["label"]
+        self.assertEqual(label(), "GPU")
+        self.assertEqual(label("Core ML GPU"), "GPU")
+        self.assertEqual(label("onnxruntime CPU"), "CPU")
+        self.assertEqual(label(DIYKEY_PACKAGE_DEVICE="CPU"), "CPU")
+
     def test_a_mac_label_does_not_change_what_the_choice_saves(self):
         env = {apple: next(c for c in features.describe_device(
             "clip", _values(), _hw(apple=apple))["choices"] if c["id"] == "cpu")["env"]

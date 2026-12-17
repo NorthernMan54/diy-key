@@ -264,7 +264,7 @@ Parcels left in view of the listed cameras become package detections on their ev
 | `DIYKEY_PACKAGE_CAMERAS` **console** | `<camera id>,<camera id>` | all | Off for every camera unless listed. |
 | `DIYKEY_PACKAGE_MIN` **console** | `0.25` | all | Detector score a parcel needs (0.1 more without RAM++). |
 | `DIYKEY_PACKAGE_FRAMES` **console** | `2` | all | How many of the event's last key frames are searched. |
-| `DIYKEY_PACKAGE_DEVICE` **console** | `CPU-OV` | all | CPU-OV or GPU (OpenVINO); unset = onnxruntime on the CPU. |
+| `DIYKEY_PACKAGE_DEVICE` **console** | `CPU-OV` | all | CPU-OV or GPU (OpenVINO), or CPU; unset = the Apple GPU through Core ML on a Mac, onnxruntime on the CPU elsewhere. |
 
 ## Devices
 

@@ -216,7 +216,8 @@ MODULES = [
             setting("DIYKEY_PACKAGE_FRAMES", "Frames per event", "int", 2, minimum=1,
                     maximum=20),
             setting("DIYKEY_PACKAGE_DEVICE", "Device", "text",
-                    help="CPU-OV or GPU for OpenVINO; empty uses onnxruntime."),
+                    help="CPU-OV or GPU for OpenVINO, or CPU; empty uses Core ML on a Mac, "
+                         "onnxruntime on the CPU elsewhere."),
         ]),
     module(
         "e5", "Deep Analysis search",
