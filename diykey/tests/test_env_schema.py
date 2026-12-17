@@ -327,6 +327,41 @@ class TestDevices(unittest.TestCase):
         mac = {r["id"]: r for r in features.describe_modules(_values(), hw=_hw(apple=True))}
         self.assertTrue(all(c["available"] for c in mac["enhance"]["device"]["choices"]))
 
+    def _default_labels(self, hw, **values):
+        rows = {r["id"]: r for r in features.describe_modules(_values(**values), hw=hw)}
+        return {mid: next(c for c in rows[mid]["device"]["choices"] if c["id"] == "cpu")["label"]
+                for mid in ("tags", "clip", "reid", "package", "face")}
+
+    def test_a_mac_names_where_the_default_really_runs(self):
+        models = {"DIYKEY_RAM_PLUS_MODEL": "/m/ram_plus.onnx", "DIYKEY_REID_MODEL": "/m/osnet.pth"}
+        self.assertEqual(self._default_labels(_hw(apple=True), **models), {
+            "tags": "CPU + Core ML", "clip": "GPU", "reid": "GPU", "package": "CPU",
+            "face": "CPU"})
+        self.assertEqual(set(self._default_labels(_hw(), **models).values()), {"CPU"})
+
+    def test_a_mac_says_cpu_for_models_that_stay_there(self):
+        self.assertEqual(set(self._default_labels(
+            _hw(apple=True), DIYKEY_RAM_PLUS_MODEL="/m/ram_plus.onnx",
+            DIYKEY_RAM_PLUS_PROVIDER="cpu", DIYKEY_CLIP_MODEL="/m/clip",
+            DIYKEY_REID_MODEL="/m/osnet.onnx").values()), {"CPU"})
+        self.assertEqual(self._default_labels(_hw(apple=True))["tags"], "CPU")
+
+    def test_a_mac_package_label_follows_the_setting_and_the_loaded_model(self):
+        def label(where="", **extra):
+            return features.describe_device(
+                "package", _values(DIYKEY_PACKAGE_MODEL="/m/owl.onnx", **extra),
+                _hw(apple=True), where=where)["choices"][0]["label"]
+        self.assertEqual(label(), "GPU")
+        self.assertEqual(label("Core ML GPU"), "GPU")
+        self.assertEqual(label("onnxruntime CPU"), "CPU")
+        self.assertEqual(label(DIYKEY_PACKAGE_DEVICE="CPU"), "CPU")
+
+    def test_a_mac_label_does_not_change_what_the_choice_saves(self):
+        env = {apple: next(c for c in features.describe_device(
+            "clip", _values(), _hw(apple=apple))["choices"] if c["id"] == "cpu")["env"]
+            for apple in (True, False)}
+        self.assertEqual(env[True], env[False])
+
     def test_cpu_uses_openvino_where_installed(self):
         rows = {r["id"]: r for r in features.describe_modules(_values(), hw=_hw(openvino=True))}
         cpu = {mid: next(c for c in rows[mid]["device"]["choices"] if c["id"] == "cpu")["env"]

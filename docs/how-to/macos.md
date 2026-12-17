@@ -272,6 +272,9 @@ from `~/.diy-key/<name>/logs/diykey.log`. Set `DIYKEY_WEBUI_BIND=<address>` and
 - Firmware Protect offers is kept in `~/.diy-key/firmware` with its md5; never commit vendor
   firmware. `<aikey-fw>/fetch.sh` (outside the repo) fetches any version from
   `fw-update.ui.com` the way Protect does.
+- Package detection runs on the Apple GPU through Core ML. Its first load takes a minute or two
+  and keeps a 1.6 GB compiled copy in `.coreml_cache` beside the model; later loads take seconds.
+  `DIYKEY_PACKAGE_DEVICE=CPU` keeps it on the CPU, where each frame takes several times longer.
 - Deep Analysis search is supported in Docker only. Protect also needs VectorChord-bm25,
   pg_tokenizer and PL/Python in the instance's PostgreSQL, plus the e5 `tokenizer.json` at
   `/usr/local/lib/e5-small/`. The two extensions have no macOS builds; building them from

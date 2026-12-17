@@ -55,7 +55,9 @@ One row per feature, with everything you can change on it:
   use it.
 - **CPU, GPU, NPU** says where it runs. A dash means that chip can't run the
   feature; click it for the reason. The same buttons in the heading move every
-  feature that can.
+  feature that can. On a Mac the first button is the default, and it names what that
+  feature uses there: the CPU, the GPU, or the CPU and Core ML. With Core ML, macOS picks
+  the GPU, the Neural Engine or the CPU.
 - **Settings** opens under the row. Press Enter or leave a field when you're
   done with it.
 

@@ -17,12 +17,23 @@ export function devMatch(m, get) {
 }
 export const curDev = (m) => arr(m.device.keys).some((k) => k in S.edits) ? devMatch(m, curVal) : savedDev(m);
 export const DEVS = {cpu: "CPU", gpu: "GPU", npu: "NPU", coreml: "Core ML", mlprogram: "ANE"};
+// On a Mac the default choice can be the GPU or Core ML, so the key's own label wins.
+export function devChoice(r, id) {
+  for (const m of rowMods(r)) {
+    const c = arr(m.device && m.device.choices).find((x) => x.id === id);
+    if (c) return c;
+  }
+  return null;
+}
+export const devName = (r, id) => (devChoice(r, id) || {}).label || DEVS[id];
 export function rowDev(r, id) {
   const ms = rowMods(r), name = r.n;
   if (!ms.some((m) => m.device)) return id === "cpu" ? {on: true, fixed: true} : {why: name + " runs on the CPU only"};
   for (const m of ms) {
     const d = m.device || {}, c = arr(d.choices).find((x) => x.id === id);
     if (c && c.available !== false) continue;
+    const own = devName(r, "cpu");
+    if (!c && own !== DEVS.cpu) return {why: name + " uses the " + own + " on this Mac, and there is nothing else to choose"};
     return {why: (isObj(d.missing) && d.missing[id]) || (c && c.why) || name + " runs on the CPU " + (arr(d.choices).some((x) => x.id === "coreml") ? "here" : "only")};
   }
   return {on: ms.every((m) => curDev(m) === id)};

@@ -61,6 +61,10 @@ to do.
   `DIYKEY_LPR_COOLDOWN_MIN`).
 - Speech to text inside the key on Apple Silicon (`DIYKEY_STT=mlx`): Whisper with mlx-audio, no
   separate server ([docs/how-to/macos.md](docs/how-to/macos.md#speech-to-text)).
+- Package detection on a Mac uses the Apple GPU through Core ML when `DIYKEY_PACKAGE_DEVICE` is
+  unset. The first load takes a minute or two and caches 1.6 GB beside the model;
+  `DIYKEY_PACKAGE_DEVICE=CPU` keeps it on the CPU.
+- The web console's Features page names the processor each feature uses on a Mac.
 
 ### Removed
 

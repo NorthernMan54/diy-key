@@ -58,8 +58,8 @@ def _effective_values(env_file, environ=None):
             values[key] = file_values[key]
         else:
             values[key] = environ.get(key, "")
-    # Read-only inputs the Services view needs; not editable in the console.
-    for key in ("DIYKEY_PG", "DIYKEY_PG_SOCKET"):
+    # Read-only inputs the Services view and the device labels need; not editable in the console.
+    for key in ("DIYKEY_PG", "DIYKEY_PG_SOCKET", "DIYKEY_RAM_PLUS_PROVIDER"):
         values[key] = file_values.get(key, environ.get(key, ""))
     return values, file_values, error
 

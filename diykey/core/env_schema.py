@@ -216,7 +216,8 @@ MODULES = [
             setting("DIYKEY_PACKAGE_FRAMES", "Frames per event", "int", 2, minimum=1,
                     maximum=20),
             setting("DIYKEY_PACKAGE_DEVICE", "Device", "text",
-                    help="CPU-OV or GPU for OpenVINO; empty uses onnxruntime."),
+                    help="CPU-OV or GPU for OpenVINO, or CPU; empty uses Core ML on a Mac, "
+                         "onnxruntime on the CPU elsewhere."),
         ]),
     module(
         "e5", "Deep Analysis search",
@@ -408,7 +409,7 @@ _TEXT_MISSING = {"npu": "The NPU can't take text of varying length"}
 DEVICES = {
     "tags": {"kind": "accel", "keys": ["DIYKEY_ACCEL", "DIYKEY_OPENVINO_DEVICE",
                                       "DIYKEY_RAM_DEVICE"], "choices": [
-        {"id": "cpu", "label": "CPU", "detail": "the CPU; Core ML on a Mac",
+        {"id": "cpu", "label": "CPU", "detail": "the CPU",
          "env": {"DIYKEY_ACCEL": "", "DIYKEY_OPENVINO_DEVICE": "", "DIYKEY_RAM_DEVICE": ""},
          "openvino": {"DIYKEY_ACCEL": "openvino", "DIYKEY_OPENVINO_DEVICE": "CPU",
                       "DIYKEY_RAM_DEVICE": ""}},
@@ -446,8 +447,9 @@ DEVICES = {
     "enhance": {"kind": "key", "key": "DIYKEY_FACE_ENHANCE_PROVIDER", "choices": [
         {"id": "coreml", "label": "Core ML", "detail": "Apple GPU and Neural Engine, else "
                                                        "the CPU", "value": "", "needs": "apple"},
-        {"id": "mlprogram", "label": "ANE · MLProgram",
-         "detail": "Core ML MLProgram: far less memory on Apple silicon",
+        {"id": "mlprogram", "label": "ANE",
+         "detail": "Core ML MLProgram: far less memory; macOS picks the GPU, Neural "
+                   "Engine or CPU",
          "value": "mlprogram", "needs": "apple"},
         {"id": "cpu", "label": "CPU", "detail": "onnxruntime on the CPU", "value": "cpu"}]},
 }

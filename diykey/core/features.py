@@ -298,7 +298,29 @@ def _effective_choice(device, values, hw):
     return choice
 
 
-def describe_device(module_id, values, hw=None):
+def _mac_default(module_id, values, where=""):
+    """(label, detail) of where a module's default choice runs on a Mac, or None for the CPU.
+    The loaders pick the Apple GPU or Core ML themselves, so no setting says it. `where` is what
+    the loaded model reported, if it has."""
+    def path(key):
+        raw = str(values.get(key) or "").strip()
+        return "" if raw.lower() in ("0", "off") else raw
+
+    if module_id == "clip" and not path("DIYKEY_CLIP_MODEL"):
+        return "GPU", "the Apple GPU, through PyTorch"
+    if module_id == "reid" and path("DIYKEY_REID_MODEL") and \
+            not path("DIYKEY_REID_MODEL").lower().endswith(".onnx"):
+        return "GPU", "the Apple GPU, through PyTorch"
+    if module_id == "package" and path("DIYKEY_PACKAGE_MODEL") and \
+            not str(values.get("DIYKEY_PACKAGE_DEVICE") or "").strip() and "CPU" not in where:
+        return "GPU", "the Apple GPU, through Core ML"
+    if module_id == "tags" and path("DIYKEY_RAM_PLUS_MODEL") and \
+            str(values.get("DIYKEY_RAM_PLUS_PROVIDER") or "coreml").strip().lower() == "coreml":
+        return "CPU + Core ML", "the detector on the CPU, RAM++ through Core ML"
+    return None
+
+
+def describe_device(module_id, values, hw=None, where=""):
     """A module's device picker: the choices, which this host can run, and the current one.
     None for a module whose device is not a setting."""
     device = env_schema.DEVICES.get(module_id)
@@ -313,6 +335,12 @@ def describe_device(module_id, values, hw=None):
                         "env": _choice_env(device, choice, hw["openvino"]),
                         "available": ok, "why": why,
                         "needs": choice.get("needs") or ""})
+    mac = _mac_default(module_id, values, where) if hw["apple"]["found"] else None
+    if mac:
+        # The id stays "cpu": it names the setting's default, which the page saves and compares.
+        for choice in choices:
+            if choice["id"] == "cpu":
+                choice["label"], choice["detail"] = mac
     if module_id == "face":
         folder = str(values.get("DIYKEY_FACE_MODELS") or env_schema.FACE_DIR_DEFAULT)
         if not os.path.exists(os.path.join(folder, env_schema.FACE_RKNN_FILE)):
@@ -562,7 +590,8 @@ def describe_modules(values, exists=None, hw=None, warmup=None, sent_flags=None,
         row["model_slots"] = model_slots(module, values)
         if module["enable"].get("key"):
             row["enable"]["value"] = str(values.get(module["enable"]["key"], ""))
-        device = describe_device(module["id"], values, hw)
+        device = describe_device(module["id"], values, hw, where=str(
+            ((warmup or {}).get(module["id"]) or {}).get("where") or ""))
         if device is not None:
             row["device"] = device
         rows.append(row)

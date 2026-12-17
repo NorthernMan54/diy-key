@@ -6,7 +6,7 @@ import {BACKENDS, labelOf, langName, rowMods, rowOn, rowSettings, rowSlots, rows
 import {camName} from "./cameras.js";
 import {svcNow, svcRow} from "./cloud.js";
 import {EP} from "./data.js";
-import {DEVS, curDev} from "./devices.js";
+import {curDev, devName} from "./devices.js";
 import {refOf, setEdit} from "./lookup.js";
 import {render} from "./main.js";
 import {probe} from "./model-files.js";
@@ -66,7 +66,7 @@ export function changes() {
   for (const r of rows()) {
     const ms = rowMods(r), on = rowOn(r, curVal);
     if (on !== rowOn(r, saved)) take(ms.map((m) => (m.enable || {}).key), () => r.n + (on ? " on" : " off"));
-    take(ms.flatMap((m) => m.device ? arr(m.device.keys) : []), () => r.n + " to " + (DEVS[ms.filter((m) => m.device).map(curDev)[0]] || "another device"));
+    take(ms.flatMap((m) => m.device ? arr(m.device.keys) : []), () => r.n + " to " + (devName(r, ms.filter((m) => m.device).map(curDev)[0]) || "another device"));
     for (const s of rowSlots(r)) take([s.key], () => r.n + ": " + (pathSet(curVal(s.key)) || s.none ? slotName(s) : "no " + s.label.toLowerCase()));
     for (const s of rowSettings(r)) take([s.key], () => labelOf(s) + ": " + valueText(s));
   }

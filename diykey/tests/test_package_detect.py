@@ -232,6 +232,51 @@ def frame(value=100, w=1000, h=500):
     return img
 
 
+class TestDevice(unittest.TestCase):
+    META = json.dumps({"size": 8, "mean": [0, 0, 0], "std": [1, 1, 1],
+                       "prompts": [{"text": "a package", "role": "package"}]})
+
+    def _where(self, device, coreml=True, error=None):
+        def runner(where):
+            return lambda path, threads: (None, self.META, where)
+        with mock.patch.object(pd, "_coreml_available", return_value=coreml), \
+                mock.patch.object(pd, "_coreml_runner",
+                                  side_effect=error or runner("Core ML GPU")), \
+                mock.patch.object(pd, "_ort_runner", side_effect=runner("onnxruntime CPU")):
+            det = pd.Detector("/m/owl.onnx", device)
+            det._load()
+            return det.where
+
+    def test_a_mac_uses_core_ml_unless_the_cpu_is_chosen(self):
+        self.assertEqual(self._where(""), "Core ML GPU")
+        self.assertEqual(self._where("CPU"), "onnxruntime CPU")
+        self.assertEqual(self._where("", coreml=False), "onnxruntime CPU")
+
+    def test_the_cpu_takes_over_when_core_ml_fails(self):
+        with self.assertLogs("diykey.package", "WARNING") as logs:
+            self.assertEqual(self._where("", error=RuntimeError("no GPU")), "onnxruntime CPU")
+        self.assertIn("Core ML unavailable", logs.output[0])
+
+    def test_only_a_mac_has_core_ml(self):
+        with mock.patch.object(pd.sys, "platform", "linux"):
+            self.assertFalse(pd._coreml_available())
+
+    def test_a_replaced_model_gets_a_new_cache_and_the_old_one_goes(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "owl.onnx")
+            with open(path, "wb") as f:
+                f.write(b"one")
+            os.makedirs(os.path.join(d, ".coreml_cache", "other.onnx-1-2"))
+            first = pd._coreml_cache(path)
+            self.assertEqual(pd._coreml_cache(path), first)
+            with open(path, "wb") as f:
+                f.write(b"another")
+            second = pd._coreml_cache(path)
+            self.assertNotEqual(first, second)
+            self.assertEqual(sorted(os.listdir(os.path.join(d, ".coreml_cache"))),
+                             sorted([os.path.basename(second), "other.onnx-1-2"]))
+
+
 class TestFind(unittest.TestCase):
     def setUp(self):
         p = mock.patch.dict(os.environ, {"DIYKEY_PACKAGE_MIN": "0.25"})

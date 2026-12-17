@@ -11,6 +11,8 @@ import json
 import logging
 import os
 import re
+import shutil
+import sys
 import threading
 import time
 import uuid
@@ -226,7 +228,7 @@ def snapshot(img, box):
 
 class Detector:
     """owlv2-package.onnx on onnxruntime (DIYKEY_PACKAGE_DEVICE unset or CPU) or OpenVINO
-    (CPU-OV, GPU, NPU), loaded on first use. The prompts and preprocessing come from the model's
+    (CPU-OV, GPU, NPU), loaded on first use. Unset on a Mac is Core ML on the Apple GPU. The prompts and preprocessing come from the model's
     metadata, written by export_owlv2.py."""
 
     def __init__(self, path, device=None):
@@ -239,7 +241,13 @@ class Detector:
 
     def _load(self):
         threads = config.torch_threads()
-        if self.device in ("", "CPU"):
+        if self.device == "" and _coreml_available():
+            try:
+                run, meta, where = _coreml_runner(self.path, threads)
+            except Exception as e:  # noqa: BLE001 -- the CPU runs the same file
+                log.warning("package: Core ML unavailable (%r); using the CPU", e)
+                run, meta, where = _ort_runner(self.path, threads)
+        elif self.device in ("", "CPU"):
             run, meta, where = _ort_runner(self.path, threads)
         else:
             try:
@@ -293,6 +301,49 @@ def _ort_runner(path, threads):
     sess = ort.InferenceSession(path, opts, providers=["CPUExecutionProvider"])
     meta = sess.get_modelmeta().custom_metadata_map.get("diykey") or "{}"
     return (lambda x: sess.run(None, {"pixel_values": x})), meta, "onnxruntime CPU"
+
+
+def _coreml_available():
+    if sys.platform != "darwin":
+        return False
+    import onnxruntime as ort
+    return "CoreMLExecutionProvider" in ort.get_available_providers()
+
+
+def _coreml_cache(path):
+    """The compiled model's folder, beside the model. onnxruntime finds a cached model by its path
+    alone, so the folder is named after the file's size and time, and older ones are removed."""
+    stat = os.stat(path)
+    root = os.path.join(os.path.dirname(os.path.abspath(path)), ".coreml_cache")
+    prefix = os.path.basename(path) + "-"
+    name = f"{prefix}{stat.st_size:x}-{stat.st_mtime_ns:x}"
+    os.makedirs(os.path.join(root, name), exist_ok=True)
+    for other in os.listdir(root):
+        if other.startswith(prefix) and other != name:
+            shutil.rmtree(os.path.join(root, other), ignore_errors=True)
+    return os.path.join(root, name)
+
+
+def _coreml_runner(path, threads):
+    import onnxruntime as ort
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = threads
+    # Not ALL: the Neural Engine is slower than the GPU for this model and takes longer to compile.
+    sess = ort.InferenceSession(path, opts, providers=[
+        ("CoreMLExecutionProvider", {"ModelFormat": "MLProgram", "MLComputeUnits": "CPUAndGPU",
+                                     "ModelCacheDirectory": _coreml_cache(path)}),
+        "CPUExecutionProvider"])
+    if "CoreMLExecutionProvider" not in sess.get_providers():
+        raise RuntimeError("onnxruntime left Core ML out")
+    meta = sess.get_modelmeta().custom_metadata_map.get("diykey") or "{}"
+
+    def run(x):
+        return sess.run(None, {"pixel_values": x})
+    # A model Core ML accepts can still fail on its first run, so run it before relying on it.
+    size = int(json.loads(meta)["size"])
+    if not all(np.isfinite(o).all() for o in run(np.zeros((1, 3, size, size), np.float32))):
+        raise RuntimeError("Core ML returned invalid numbers")
+    return run, meta, "Core ML GPU"
 
 
 def _openvino_runner(path, device, threads):
